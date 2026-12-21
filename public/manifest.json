@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Anime Skip Intro/Outro",
+  "version": "1.0.0",
+  "description": "Smartly skip anime intros and outros on YouTube and any HTML5 video player using SponsorBlock, Chapters, and customizable hotkeys.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://sponsor.ajay.app/*"],
+  "icons": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png" },
+  "action": {
+    "default_title": "Anime Skip Intro/Outro",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ]
+}

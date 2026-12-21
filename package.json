@@ -1,0 +1,22 @@
+{
+  "name": "anime-skip-extension",
+  "version": "1.0.0",
+  "description": "Anime Skip Intro/Outro Chrome Extension (Manifest V3, TypeScript, esbuild)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "node --test tests/extension.test.ts",
+    "test:e2e": "node scripts/build.mjs && node --test tests/e2e.test.ts",
+    "dev:chrome": "node scripts/launch-chrome.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "typescript": "^7.0.2"
+  }
+}
