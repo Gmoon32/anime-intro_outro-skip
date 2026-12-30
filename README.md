@@ -2,7 +2,15 @@
 
 ![Yozakura logo with a cherry blossom nestled inside a crescent moon](public/icon48.png)
 
-A Chrome extension (Manifest V3) that helps you skip anime intros and outros on YouTube and sites with compatible HTML5 video players. The Yozakura theme pairs a cream background with ink blue and soft pink accents.
+A Chrome extension (Manifest V3) that shows a skip button during anime openings and endings on YouTube and compatible HTML5 players. You decide when to skip.
+
+## Install from a release
+
+1. Open the [latest release](https://github.com/Gmoon32/anime-intro_outro-skip/releases/latest) and download the ZIP named `anime-skip-extension-v<version>.zip` under **Assets**. GitHub's **Source code** archives require a build.
+2. Extract the ZIP to a folder you can keep on your computer.
+3. Open `chrome://extensions` and turn on **Developer mode**.
+4. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+5. Reload any video pages you had open before installing the extension.
 
 ## Install from source
 
@@ -13,20 +21,21 @@ pnpm install --frozen-lockfile
 pnpm run build
 ```
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and select the generated `dist/` folder.
-3. Reload any video pages you had open before installing the extension.
+Follow steps 3–5 above, selecting the generated `dist/` folder.
 
 ## How to use
 
 - With **Auto-detect** enabled, **Skip Intro** or **Skip Outro** appears when playback reaches a detected segment. The extension uses SponsorBlock data on YouTube and available cues such as chapters or preview thumbnails. Detection depends on the data available for each video.
-- Press **S** to skip or **Z** to return to where you were before your most recent skip.
+- Press **S** to skip and **Z** to undo the last skip. With precise timestamps, **S** jumps to the end of the segment. When timing is uncertain or no segment is active, it can jump forward by the configured duration.
 - Turn off **Auto-detect** to use a button that skips forward by a fixed amount. The default is 85 seconds, and you can set it to anywhere from 5 to 300 seconds in the popup.
-- Use the popup to turn the extension on or off, change the skip shortcut, and save your settings.
+- Use the popup to turn the extension on or off or change the skip shortcut. Leave **Z** free for undo and click **Save settings** to apply changes.
 
 ## Permissions and data
 
-The extension runs on HTTP and HTTPS pages to find HTML5 video players. Chrome stores settings through `chrome.storage.sync`. When the extension queries SponsorBlock, it sends the YouTube video ID to retrieve community-submitted intro and outro timestamps.
+- The extension runs on HTTP and HTTPS pages, including embedded frames, to find video players. It can read titles, chapters and available captions to estimate segment boundaries. Estimates can be inaccurate, especially when a video lacks chapter markers.
+- Chrome stores your preferences in `chrome.storage.sync`.
+- On YouTube, the extension sends the video ID to [SponsorBlock](https://sponsor.ajay.app/) to look up community-submitted intro and outro timestamps.
+- Auto-detection can also fetch YouTube watch pages and preview images for the current episode and up to two related episodes. On other sites, it can load preview images from the player's own origin. It compares previews locally.
 
 ## Development
 
