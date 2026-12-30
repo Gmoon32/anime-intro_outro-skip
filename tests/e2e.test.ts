@@ -56,8 +56,10 @@ describe('Anime Skip Chrome extension E2E', () => {
 
   it('auto-shows Skip Intro on SponsorBlock segment even with ytp-autohide, skips & undoes, and syncs popup', async () => {
     const mediaUri = createSilentWavDataUri(300);
+    const lookups: string[] = [];
 
     await context.route('https://sponsor.ajay.app/api/skipSegments*', async (route) => {
+      lookups.push(new URL(route.request().url()).searchParams.get('videoID') ?? '');
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -157,12 +159,22 @@ describe('Anime Skip Chrome extension E2E', () => {
       );
     });
 
-    // Restore defaults for subsequent tests
+    // Neither manual mode nor disabling the extension should disclose new video IDs.
+    await page.goto('https://www.youtube.com/watch?v=manual123');
+    await host.waitFor({ state: 'attached', timeout: 5000 });
+    await extPage.evaluate(() => chrome.storage.sync.set({ enabled: false, autoDetect: true }));
+    await page.goto('https://www.youtube.com/watch?v=disabled123');
+    await host.waitFor({ state: 'attached', timeout: 5000 });
+    assert.deepEqual(lookups, ['anime123']);
+
+    // Restore defaults and resume detection without reloading the player.
+    const resumed = page.waitForRequest('https://sponsor.ajay.app/api/skipSegments*', { timeout: 5000 });
     await extPage.locator('label[aria-label="Smart Auto-Detect"]').click();
     await durationInput.fill('85');
     await extPage.locator('#save-btn').click();
     await extPage.locator('#save-status.visible').waitFor({ timeout: 3000 });
 
+    assert.equal(new URL((await resumed).url()).searchParams.get('videoID'), 'disabled123');
     await extPage.close();
     await page.close();
   });

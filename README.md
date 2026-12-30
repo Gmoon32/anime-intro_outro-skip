@@ -34,7 +34,7 @@ Follow steps 3–5 above, selecting the generated `dist/` folder.
 
 - The extension runs on HTTP and HTTPS pages, including embedded frames, to find video players. It can read titles, chapters and available captions to estimate segment boundaries. Estimates can be inaccurate, especially when a video lacks chapter markers.
 - Chrome stores your preferences in `chrome.storage.sync`.
-- On YouTube, the extension sends the video ID to [SponsorBlock](https://sponsor.ajay.app/) to look up community-submitted intro and outro timestamps.
+- On YouTube, the extension sends the video ID to [SponsorBlock](https://sponsor.ajay.app/) to look up community-submitted intro and outro timestamps. Turning off the extension or **Auto-detect** in the popup stops new lookups once you save.
 - Auto-detection can also fetch YouTube watch pages and preview images for the current episode and up to two related episodes. On other sites, it can load preview images from the player's own origin. It compares previews locally.
 
 ## Development

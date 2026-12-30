@@ -41,7 +41,7 @@ let currentPageKey = '';
 let lastObservedSrc = '';
 let detectedSegments: SkipSegment[] = [];
 let sponsorBlock: SkipSegment[] = [];
-let sponsorRequest: { id: string; result: Promise<SkipSegment[]> } | null = null;
+let sponsorRequest: { id: string; result: Promise<SkipSegment[]>; runId?: number } | null = null;
 let sponsorPending = false;
 let previewRun: { controller: AbortController; duration: number; track?: TextTrack; refine?: PreviewRefiner | null } | null = null;
 let activeSegment: SkipSegment | null = null;
@@ -205,6 +205,9 @@ function applyPreviews(video: HTMLVideoElement, title: string): void {
 function refreshDetection(): void {
   const video = boundVideo;
   if (!video || getPageKey() !== currentPageKey) return;
+  if (currentConfig.enabled && currentConfig.autoDetect && isYouTubeHostname(location.hostname)) {
+    loadSponsorBlock(currentPageKey);
+  }
   if (video.readyState < 1 || !Number.isFinite(video.duration) || video.duration <= 0) {
     detectedSegments = [];
   } else {
@@ -222,25 +225,26 @@ function refreshDetection(): void {
   evaluateActiveSegment(true);
 }
 
+function loadSponsorBlock(youtubeVideoId: string): void {
+  const runId = detectionRunId;
+  if (sponsorRequest?.id !== youtubeVideoId) {
+    sponsorRequest = { id: youtubeVideoId, result: fetchSponsorBlockSegments(youtubeVideoId) };
+  }
+  // Reuse the lookup if YouTube replaces the player for the same video.
+  if (sponsorRequest.runId === runId) return;
+  sponsorRequest.runId = runId;
+  sponsorPending = true;
+  void sponsorRequest.result.then(segments => {
+    if (runId !== detectionRunId || getPageKey() !== youtubeVideoId) return;
+    sponsorBlock = segments;
+    sponsorPending = false;
+    refreshDetection();
+  });
+}
+
 function bindVideoListeners(video: HTMLVideoElement, youtubeVideoId: string): void {
   detachVideoListeners();
   boundVideo = video;
-  const runId = detectionRunId;
-
-  // Read the latest DOM both before and after the request. Slow responses
-  // must not replace newer chapters or carry over to the next video.
-  if (youtubeVideoId) {
-    sponsorPending = true;
-    if (sponsorRequest?.id !== youtubeVideoId) {
-      sponsorRequest = { id: youtubeVideoId, result: fetchSponsorBlockSegments(youtubeVideoId) };
-    }
-    void sponsorRequest.result.then(segments => {
-      if (runId !== detectionRunId || getPageKey() !== youtubeVideoId) return;
-      sponsorBlock = segments;
-      sponsorPending = false;
-      refreshDetection();
-    });
-  }
 
   const onTimeUpdate = (): void => {
     evaluateActiveSegment(false);
